@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %} — Tableau de bord{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-speedometer2 me-2 text-success"></i>Tableau de bord</h1>
+  <span class="text-muted">{{ today_str }}</span>
+</div>
+
+{# ── Statistiques ── #}
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="stat-card" style="background: linear-gradient(135deg,#198754,#20c997)">
+      <div class="num">{{ stats.actif }}</div>
+      <div class="lbl"><i class="bi bi-check-circle me-1"></i>Actifs</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card" style="background: linear-gradient(135deg,#fd7e14,#ffc107)">
+      <div class="num">{{ stats.relance }}</div>
+      <div class="lbl"><i class="bi bi-bell me-1"></i>À relancer</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card" style="background: linear-gradient(135deg,#dc3545,#e91e63)">
+      <div class="num">{{ stats.expire }}</div>
+      <div class="lbl"><i class="bi bi-x-circle me-1"></i>Expirés / À couper</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card" style="background: linear-gradient(135deg,#6c757d,#495057)">
+      <div class="num">{{ stats.retire }}</div>
+      <div class="lbl"><i class="bi bi-archive me-1"></i>Retirés</div>
+    </div>
+  </div>
+</div>
+
+{# ── Tableau des actions du jour ── #}
+<div class="card">
+  <div class="card-header bg-white d-flex align-items-center justify-content-between py-3">
+    <div>
+      <h5 class="mb-0 fw-700">
+        <i class="bi bi-lightning-charge-fill text-warning me-2"></i>
+        Actions du jour
+      </h5>
+      <small class="text-muted">Actions manuelles requises sur vos appareils</small>
+    </div>
+    {% if actions %}
+    <span class="badge bg-danger rounded-pill fs-6">{{ actions|length }}</span>
+    {% else %}
+    <span class="badge bg-success rounded-pill">Rien à faire</span>
+    {% endif %}
+  </div>
+  <div class="card-body p-3">
+    {% if not actions %}
+    <div class="text-center py-4 text-muted">
+      <i class="bi bi-check2-all fs-1 text-success d-block mb-2"></i>
+      Tous les abonnements sont en règle. Aucune action requise.
+    </div>
+    {% else %}
+    {% for a in actions %}
+    <div class="action-card card p-3 {{ 'urgent' if a.statut == 'expire' else 'warn' }}">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div>
+          {# Statut badge #}
+          {% if a.statut == 'expire' %}
+            <span class="badge badge-expire me-1">
+              <i class="bi bi-x-circle me-1"></i>Expiré — Retirer
+            </span>
+          {% else %}
+            <span class="badge badge-relance me-1">
+              <i class="bi bi-bell me-1"></i>Relancer
+            </span>
+          {% endif %}
+
+          {# Platform #}
+          {% if a.type_plateforme == 'spotify' %}
+            <span class="badge" style="background:#1DB954">
+              <i class="bi bi-spotify me-1"></i>Spotify
+            </span>
+          {% else %}
+            <span class="badge" style="background:#fc3c44">
+              <i class="bi bi-apple me-1"></i>Apple Music
+            </span>
+          {% endif %}
+
+          <div class="mt-1">
+            <strong class="fs-6">{{ a.client_nom }}</strong>
+            <span class="text-muted ms-2" style="font-size:.85rem">
+              <i class="bi bi-telephone me-1"></i>{{ a.contact }}
+            </span>
+          </div>
+          <div class="text-muted" style="font-size:.82rem">
+            Famille <strong>{{ a.nom_groupe }}</strong> &mdash;
+            Échéance : <strong>{{ a.date_fin }}</strong>
+            {% if a.statut == 'expire' %}
+              <span class="text-danger fw-bold ms-1">(dépassée)</span>
+            {% else %}
+              <span class="text-warning fw-bold ms-1">(bientôt)</span>
+            {% endif %}
+          </div>
+        </div>
+
+        {# Boutons d'action #}
+        <div class="d-flex gap-2 flex-wrap">
+          {% if a.statut == 'expire' %}
+          <form method="post" action="{{ url_for('confirmer_retrait', id=a.id) }}">
+            <button class="btn btn-danger btn-sm"
+                    onclick="return confirm('Confirmer le retrait de {{ a.client_nom }} de {{ a.nom_groupe }} ?')">
+              <i class="bi bi-person-dash me-1"></i>Confirmer le retrait
+            </button>
+          </form>
+          {% endif %}
+          <form method="post" action="{{ url_for('renouveler', id=a.id) }}">
+            <input type="hidden" name="duree" value="30">
+            <button class="btn btn-outline-success btn-sm">
+              <i class="bi bi-arrow-clockwise me-1"></i>Renouveler 30j
+            </button>
+          </form>
+          <a href="https://wa.me/{{ a.contact | replace(' ','') | replace('+','') }}"
+             target="_blank"
+             class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-whatsapp me-1"></i>WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

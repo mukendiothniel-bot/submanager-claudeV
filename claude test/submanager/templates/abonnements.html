@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %} — Abonnements{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>
+    <i class="bi bi-calendar-check-fill me-2 text-success"></i>Abonnements
+    {% if client_filtre %}
+      <span class="fs-6 fw-normal text-muted ms-2">
+        — <i class="bi bi-person me-1"></i>{{ client_filtre.nom }}
+        <a href="{{ url_for('abonnements') }}" class="ms-2 text-muted" title="Effacer le filtre">
+          <i class="bi bi-x-circle"></i>
+        </a>
+      </span>
+    {% endif %}
+  </h1>
+  <a href="{{ url_for('ajouter_abonnement', client_id=client_id) if client_id else url_for('ajouter_abonnement') }}"
+     class="btn btn-success btn-sm">
+    <i class="bi bi-plus-lg me-1"></i>Ajouter
+  </a>
+</div>
+
+{# ── Filtres statut ── #}
+<div class="mb-3 d-flex gap-2 flex-wrap">
+  {% for key, label, col in [
+    ('tous',    'Tous',          'secondary'),
+    ('actif',   'Actifs',        'success'),
+    ('relance', 'À relancer',    'warning'),
+    ('expire',  'Expirés',       'danger'),
+    ('retire',  'Retirés',       'secondary'),
+  ] %}
+  <a href="{{ url_for('abonnements', filtre=key, client_id=client_id) }}"
+     class="btn btn-sm {{ 'btn-' + col if filtre == key else 'btn-outline-' + col }}">
+    {{ label }}
+  </a>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th class="ps-4">Client</th>
+          <th>Famille</th>
+          <th>Début</th>
+          <th>Échéance</th>
+          <th>Statut</th>
+          <th class="text-end pe-4">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in abonnements %}
+        <tr>
+          <td class="ps-4">
+            <div class="fw-semibold">{{ a.client_nom }}</div>
+            <small class="text-muted">{{ a.contact }}</small>
+          </td>
+          <td>
+            {% if a.type_plateforme == 'spotify' %}
+              <i class="bi bi-spotify pf-spotify me-1"></i>
+            {% else %}
+              <i class="bi bi-apple pf-apple me-1"></i>
+            {% endif %}
+            {{ a.nom_groupe }}
+          </td>
+          <td class="text-muted" style="font-size:.85rem">{{ a.date_debut }}</td>
+          <td style="font-size:.85rem">
+            <strong>{{ a.date_fin }}</strong>
+          </td>
+          <td>
+            {% if a.statut == 'actif' %}
+              <span class="badge badge-actif"><i class="bi bi-check-circle me-1"></i>Actif</span>
+            {% elif a.statut == 'relance' %}
+              <span class="badge badge-relance"><i class="bi bi-bell me-1"></i>Relance</span>
+            {% elif a.statut == 'expire' %}
+              <span class="badge badge-expire"><i class="bi bi-x-circle me-1"></i>Expiré</span>
+            {% else %}
+              <span class="badge badge-retire"><i class="bi bi-archive me-1"></i>Retiré</span>
+            {% endif %}
+          </td>
+          <td class="text-end pe-4">
+            <div class="d-flex gap-1 justify-content-end flex-wrap">
+              {% if a.statut == 'expire' %}
+              <form method="post" action="{{ url_for('confirmer_retrait', id=a.id) }}">
+                <button class="btn btn-danger btn-sm"
+                        onclick="return confirm('Confirmer le retrait de {{ a.client_nom }} ?')">
+                  <i class="bi bi-person-dash"></i>
+                </button>
+              </form>
+              {% endif %}
+              {% if a.statut != 'retire' %}
+              <form method="post" action="{{ url_for('renouveler', id=a.id) }}">
+                <input type="hidden" name="duree" value="30">
+                <button class="btn btn-outline-success btn-sm" title="Renouveler 30 jours">
+                  <i class="bi bi-arrow-clockwise"></i>
+                </button>
+              </form>
+              {% endif %}
+              <form method="post" action="{{ url_for('supprimer_abonnement', id=a.id) }}">
+                <button class="btn btn-outline-danger btn-sm"
+                        onclick="return confirmDelete('Supprimer cet abonnement ?')">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center py-4 text-muted">
+            <i class="bi bi-calendar-x fs-2 d-block mb-2"></i>Aucun abonnement trouvé.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

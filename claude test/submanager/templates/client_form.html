@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %} — {{ action }} client{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-person-fill me-2 text-primary"></i>{{ action }} un client</h1>
+  <a href="{{ url_for('clients') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Retour
+  </a>
+</div>
+
+<div class="row">
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-body p-4">
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Nom / Pseudo</label>
+            <input type="text" name="nom" class="form-control"
+                   value="{{ client.nom if client else '' }}"
+                   placeholder="ex : Marc D." required>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Contact (WhatsApp / SMS)</label>
+            <input type="text" name="contact" class="form-control"
+                   value="{{ client.contact if client else '' }}"
+                   placeholder="ex : +33 6 12 34 56 78" required>
+            <div class="form-text">Numéro utilisé pour les relances.</div>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success">
+              <i class="bi bi-check-lg me-1"></i>{{ action }}
+            </button>
+            <a href="{{ url_for('clients') }}" class="btn btn-outline-secondary">Annuler</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

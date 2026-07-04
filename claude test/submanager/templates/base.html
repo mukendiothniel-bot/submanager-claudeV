@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SubManager{% block title %}{% endblock %}</title>
+  <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/bootstrap-icons.min.css') }}" rel="stylesheet">
+  <style>
+    :root {
+      --spotify: #1DB954;
+      --apple:   #fc3c44;
+      --sidebar: #0f1117;
+      --sidebar-hover: #1e2030;
+      --body-bg: #f3f4f6;
+    }
+    body { background: var(--body-bg); font-family: 'Segoe UI', system-ui, sans-serif; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 230px;
+      min-height: 100vh;
+      background: var(--sidebar);
+      position: fixed;
+      top: 0; left: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 200;
+    }
+    .sidebar-brand {
+      padding: 1.4rem 1.2rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      border-bottom: 1px solid #1e2030;
+      letter-spacing: .5px;
+    }
+    .sidebar-brand span { color: var(--spotify); }
+    .sidebar-brand small { display: block; font-size: .65rem; font-weight: 400; color: #555; letter-spacing: 1px; text-transform: uppercase; }
+    .sidebar .nav-link {
+      color: #8b8fa8;
+      padding: .65rem 1rem;
+      border-radius: 8px;
+      margin: 2px 8px;
+      font-size: .875rem;
+      transition: background .15s, color .15s;
+    }
+    .sidebar .nav-link:hover { background: var(--sidebar-hover); color: #fff; }
+    .sidebar .nav-link.active { background: var(--sidebar-hover); color: #fff; }
+    .sidebar .nav-link i { margin-right: 8px; font-size: 1rem; }
+    .sidebar-footer {
+      margin-top: auto;
+      padding: .75rem 1.2rem;
+      font-size: .7rem;
+      color: #444;
+      border-top: 1px solid #1e2030;
+    }
+
+    /* ── Main ── */
+    .main { margin-left: 230px; padding: 2rem 2.5rem; }
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.75rem;
+    }
+    .page-header h1 { font-size: 1.5rem; font-weight: 700; margin: 0; }
+
+    /* ── Cards ── */
+    .card { border: none; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+    .stat-card { color: #fff; border-radius: 14px; padding: 1.4rem 1.6rem; }
+    .stat-card .num { font-size: 2.6rem; font-weight: 800; line-height: 1; }
+    .stat-card .lbl { font-size: .8rem; opacity: .85; margin-top: 4px; text-transform: uppercase; letter-spacing: .5px; }
+
+    /* ── Badges status ── */
+    .badge-actif   { background: #198754; color: #fff; }
+    .badge-relance { background: #fd7e14; color: #fff; }
+    .badge-expire  { background: #dc3545; color: #fff; }
+    .badge-retire  { background: #6c757d; color: #fff; }
+
+    /* ── Platform ── */
+    .pf-spotify { color: var(--spotify); }
+    .pf-apple   { color: var(--apple); }
+    .border-spotify { border-left: 4px solid var(--spotify) !important; }
+    .border-apple   { border-left: 4px solid var(--apple) !important; }
+
+    /* ── Action card ── */
+    .action-card {
+      border-radius: 10px;
+      border: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,.07);
+      margin-bottom: .7rem;
+    }
+    .action-card.urgent { border-left: 4px solid #dc3545; }
+    .action-card.warn   { border-left: 4px solid #fd7e14; }
+
+    /* ── Table ── */
+    .table th { font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; color: #6b7280; background: #f9fafb; border-bottom: 1px solid #e5e7eb; }
+    .table td { vertical-align: middle; font-size: .9rem; }
+    .table-hover tbody tr:hover { background: #f0fdf4; }
+
+    /* ── Misc ── */
+    .btn-sm { font-size: .78rem; }
+    .capacity-bar { height: 6px; border-radius: 3px; background: #e5e7eb; overflow: hidden; margin-top: 4px; }
+    .capacity-fill { height: 100%; border-radius: 3px; transition: width .3s; }
+  </style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sidebar-brand">
+    Sub<span>Manager</span>
+    <small>Gestion abonnements</small>
+  </div>
+  <nav class="nav flex-column mt-2">
+    <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}"
+       href="{{ url_for('dashboard') }}">
+      <i class="bi bi-speedometer2"></i> Tableau de bord
+    </a>
+    <a class="nav-link {% if 'client' in (request.endpoint or '') %}active{% endif %}"
+       href="{{ url_for('clients') }}">
+      <i class="bi bi-people-fill"></i> Clients
+    </a>
+    <a class="nav-link {% if 'famille' in (request.endpoint or '') %}active{% endif %}"
+       href="{{ url_for('familles') }}">
+      <i class="bi bi-collection-fill"></i> Familles
+    </a>
+    <a class="nav-link {% if 'abonnement' in (request.endpoint or '') %}active{% endif %}"
+       href="{{ url_for('abonnements') }}">
+      <i class="bi bi-calendar-check-fill"></i> Abonnements
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    {{ today_str }} &mdash; v1.0
+  </div>
+</div>
+
+<div class="main">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+    <div class="alert alert-{{ cat }} alert-dismissible fade show rounded-3 py-2" role="alert">
+      {{ msg }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</div>
+
+<script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+<script>
+  function confirmDelete(msg) {
+    return confirm(msg || "Confirmer la suppression ?");
+  }
+</script>
+</body>
+</html>

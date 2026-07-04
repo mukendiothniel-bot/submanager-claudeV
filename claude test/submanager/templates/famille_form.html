@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %} — {{ action }} famille{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-collection-fill me-2 text-success"></i>{{ action }} une famille</h1>
+  <a href="{{ url_for('familles') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Retour
+  </a>
+</div>
+
+<div class="row">
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-body p-4">
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Nom du groupe</label>
+            <input type="text" name="nom_groupe" class="form-control"
+                   value="{{ famille.nom_groupe if famille else '' }}"
+                   placeholder="ex : Famille Spotify #1" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Plateforme</label>
+            <div class="d-flex gap-3">
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="type_plateforme"
+                       id="spotify" value="spotify"
+                       {{ 'checked' if not famille or famille.type_plateforme == 'spotify' }}>
+                <label class="form-check-label" for="spotify">
+                  <i class="bi bi-spotify pf-spotify me-1"></i>Spotify
+                </label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="type_plateforme"
+                       id="apple" value="apple"
+                       {{ 'checked' if famille and famille.type_plateforme == 'apple' }}>
+                <label class="form-check-label" for="apple">
+                  <i class="bi bi-apple pf-apple me-1"></i>Apple Music
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Places maximum</label>
+            <select name="places_max" class="form-select">
+              {% for n in [5, 6] %}
+              <option value="{{ n }}"
+                {{ 'selected' if famille and famille.places_max == n else ('selected' if not famille and n == 5) }}>
+                {{ n }} places
+              </option>
+              {% endfor %}
+            </select>
+            <div class="form-text">5 pour Spotify, 6 pour Apple Music (selon conditions plateforme).</div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Compte gestionnaire (optionnel)</label>
+            <input type="text" name="compte_gestionnaire" class="form-control"
+                   value="{{ famille.compte_gestionnaire if famille else '' }}"
+                   placeholder="ex : mon@email.com">
+            <div class="form-text">Email ou identifiant du compte parent.</div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success">
+              <i class="bi bi-check-lg me-1"></i>{{ action }}
+            </button>
+            <a href="{{ url_for('familles') }}" class="btn btn-outline-secondary">Annuler</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

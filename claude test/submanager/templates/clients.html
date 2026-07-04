@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %} — Clients{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-people-fill me-2 text-primary"></i>Clients</h1>
+  <a href="{{ url_for('ajouter_client') }}" class="btn btn-success btn-sm">
+    <i class="bi bi-plus-lg me-1"></i>Ajouter un client
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th class="ps-4">Nom / Pseudo</th>
+          <th>Contact</th>
+          <th>Abonnements actifs</th>
+          <th>Ajouté le</th>
+          <th class="text-end pe-4">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in clients %}
+        <tr>
+          <td class="ps-4 fw-semibold">{{ c.nom }}</td>
+          <td>
+            <i class="bi bi-telephone text-muted me-1"></i>{{ c.contact }}
+          </td>
+          <td>
+            {% if c.nb_actifs > 0 %}
+              <a href="{{ url_for('abonnements', client_id=c.id) }}"
+                 class="badge bg-success text-decoration-none">
+                {{ c.nb_actifs }} abonnement{{ 's' if c.nb_actifs > 1 }}
+              </a>
+            {% else %}
+              <a href="{{ url_for('ajouter_abonnement', client_id=c.id) }}"
+                 class="badge bg-secondary text-decoration-none">
+                <i class="bi bi-plus me-1"></i>Ajouter
+              </a>
+            {% endif %}
+          </td>
+          <td class="text-muted" style="font-size:.85rem">{{ c.created_at }}</td>
+          <td class="text-end pe-4">
+            <a href="{{ url_for('ajouter_abonnement', client_id=c.id) }}"
+               class="btn btn-outline-success btn-sm me-1" title="Ajouter un abonnement">
+              <i class="bi bi-calendar-plus"></i>
+            </a>
+            <a href="{{ url_for('modifier_client', id=c.id) }}"
+               class="btn btn-outline-secondary btn-sm me-1">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <form method="post" action="{{ url_for('supprimer_client', id=c.id) }}" class="d-inline">
+              <button class="btn btn-outline-danger btn-sm"
+                      onclick="return confirmDelete('Supprimer « {{ c.nom }} » ?')">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" class="text-center py-4 text-muted">
+            <i class="bi bi-people fs-2 d-block mb-2"></i>Aucun client. Ajoutez-en un !
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
